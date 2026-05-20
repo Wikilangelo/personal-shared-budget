@@ -11,7 +11,7 @@ export type UserProfile = {
   updatedAt: ISODateString;
 };
 
-export type AccountType = "cash" | "bank" | "wallet";
+export type AccountType = "cash" | "bank" | "card" | "wallet" | "other";
 
 export type Account = {
   id: string;
@@ -34,6 +34,8 @@ export type Category = {
   icon: string;
   color: string;
   type: CategoryType;
+  isDefault?: boolean;
+  archivedAt?: ISODateString;
   createdAt: ISODateString;
   updatedAt: ISODateString;
 };
@@ -90,11 +92,15 @@ export type MonthlyOverview = {
 export type TransactionFilters = {
   search?: string;
   month?: string;
+  dateFrom?: string;
+  dateTo?: string;
   type?: TransactionType | "all";
   scope?: TransactionScope | "all";
   categoryId?: string | "all";
   paidBy?: PaidBy | "all";
   accountId?: string | "all";
+  minAmount?: number;
+  maxAmount?: number;
 };
 
 export type CreateTransactionInput = Omit<
@@ -103,3 +109,10 @@ export type CreateTransactionInput = Omit<
 >;
 
 export type UpdateTransactionInput = Partial<CreateTransactionInput>;
+
+export type CreateCategoryInput = Pick<
+  Category,
+  "color" | "icon" | "name" | "type"
+>;
+
+export type UpdateCategoryInput = Partial<CreateCategoryInput>;

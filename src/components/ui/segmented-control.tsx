@@ -27,8 +27,9 @@ export function SegmentedControl<T extends string>({
 
         return (
           <button
+            aria-pressed={isActive}
             className={cn(
-              "h-12 rounded-2xl border bg-white px-4 text-sm font-medium text-muted-foreground shadow-sm transition active:scale-[0.98]",
+              "min-h-12 rounded-2xl border bg-white px-3 text-sm font-medium text-muted-foreground shadow-sm transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:active:scale-100",
               isActive && "border-primary bg-primary-soft text-primary",
             )}
             key={option.value}

@@ -31,6 +31,7 @@
 
 html {
   background: hsl(var(--background));
+  scroll-behavior: smooth;
 }
 
 body {
@@ -41,6 +42,7 @@ body {
   color: hsl(var(--foreground));
   font-family: Inter, system-ui, sans-serif;
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
 button,
@@ -49,6 +51,22 @@ input,
 select,
 textarea {
   -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: hsl(var(--primary-soft));
+  color: hsl(var(--foreground));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @layer utilities {

@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { CategoryBadge } from "@/components/finance/category-badge";
+import { SharedExpenseBadge } from "@/components/finance/shared";
 import type { TransactionItemData } from "@/components/finance/types";
 import { cn } from "@/lib/utils";
 
@@ -24,8 +25,8 @@ export function TransactionItem({
   const content = (
     <article
       className={cn(
-        "flex items-center gap-3 border-b py-3 transition last:border-0",
-        id && "rounded-2xl hover:bg-slate-50 active:scale-[0.99]",
+        "flex items-center gap-3 border-b py-3 transition last:border-0 motion-reduce:transition-none",
+        id && "rounded-2xl hover:bg-slate-50 active:scale-[0.99] motion-reduce:active:scale-100",
         className,
       )}
     >
@@ -33,19 +34,10 @@ export function TransactionItem({
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-foreground">{title}</p>
         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-          <span>{scope === "shared" ? "Condivisa" : "Personale"}</span>
-          <span>•</span>
-          <span>{paidBy}</span>
-          <span
-            className={cn(
-              "rounded-full px-2 py-0.5 text-[11px] font-medium",
-              scope === "shared"
-                ? "bg-shared-soft text-shared"
-                : "bg-personal-soft text-personal",
-            )}
-          >
-            {scope === "shared" ? "Shared" : "Personal"}
-          </span>
+          <SharedExpenseBadge paidBy={paidBy} scope={scope} />
+          {scope === "shared" ? (
+            <span className="text-muted-foreground">rilevante per il saldo</span>
+          ) : null}
         </div>
       </div>
       <div className="text-right">

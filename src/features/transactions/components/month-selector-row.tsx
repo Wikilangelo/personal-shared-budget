@@ -5,13 +5,8 @@ import { CalendarDays, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useFinanceStore } from "@/stores/finance-store";
 
-const months = [
-  { label: "Maggio 2024", value: "2024-05" },
-  { label: "Aprile 2024", value: "2024-04" },
-  { label: "Marzo 2024", value: "2024-03" },
-];
-
 export function MonthSelectorRow() {
+  const months = createRecentMonths();
   const selectedMonth = useFinanceStore((state) => state.selectedMonth);
   const setSelectedMonth = useFinanceStore((state) => state.setSelectedMonth);
   const currentIndex = Math.max(
@@ -42,4 +37,25 @@ export function MonthSelectorRow() {
       </Button>
     </div>
   );
+}
+
+function createRecentMonths() {
+  const formatter = new Intl.DateTimeFormat("it-IT", {
+    month: "long",
+    year: "numeric",
+  });
+
+  return Array.from({ length: 6 }, (_, index) => {
+    const date = new Date();
+    date.setMonth(date.getMonth() - index);
+
+    return {
+      label: capitalize(formatter.format(date)),
+      value: date.toISOString().slice(0, 7),
+    };
+  });
+}
+
+function capitalize(value: string) {
+  return value.charAt(0).toUpperCase() + value.slice(1);
 }

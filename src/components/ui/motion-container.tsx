@@ -3,6 +3,8 @@
 import { motion } from "framer-motion";
 import type { ReactNode } from "react";
 
+import { pageTransition } from "@/lib/motion/presets";
+
 type MotionContainerProps = {
   children: ReactNode;
   className?: string;
@@ -11,10 +13,10 @@ type MotionContainerProps = {
 export function MotionContainer({ children, className }: MotionContainerProps) {
   return (
     <motion.div
-      animate={{ opacity: 1, y: 0 }}
       className={className}
-      initial={{ opacity: 0, y: 6 }}
-      transition={{ duration: 0.18, ease: "easeOut" }}
+      initial="hidden"
+      animate="show"
+      variants={pageTransition}
     >
       {children}
     </motion.div>

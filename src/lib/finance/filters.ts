@@ -25,6 +25,20 @@ export function selectFilteredTransactions(
       return false;
     }
 
+    if (
+      filters.dateFrom &&
+      transaction.transactionDate.slice(0, 10) < filters.dateFrom
+    ) {
+      return false;
+    }
+
+    if (
+      filters.dateTo &&
+      transaction.transactionDate.slice(0, 10) > filters.dateTo
+    ) {
+      return false;
+    }
+
     if (filters.type && filters.type !== "all" && transaction.type !== filters.type) {
       return false;
     }
@@ -61,8 +75,46 @@ export function selectFilteredTransactions(
       return false;
     }
 
+    if (
+      filters.minAmount !== undefined &&
+      transaction.amount < filters.minAmount
+    ) {
+      return false;
+    }
+
+    if (
+      filters.maxAmount !== undefined &&
+      transaction.amount > filters.maxAmount
+    ) {
+      return false;
+    }
+
     return true;
   });
+}
+
+export function getActiveFilterCount(filters: TransactionFilters) {
+  return getActiveFilterEntries(filters).length;
+}
+
+export function getActiveFilterEntries(filters: TransactionFilters) {
+  return Object.entries(filters).filter(([key, value]) => {
+    if (key === "month") {
+      return Boolean(value);
+    }
+
+    if (value === undefined || value === "" || value === "all") {
+      return false;
+    }
+
+    return true;
+  });
+}
+
+export function calculateFilteredExpenseTotal(transactions: Transaction[]) {
+  return transactions
+    .filter((transaction) => transaction.type === "expense")
+    .reduce((sum, transaction) => sum + transaction.amount, 0);
 }
 
 export function selectTransactionsByMonth(

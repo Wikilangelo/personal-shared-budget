@@ -1,7 +1,11 @@
+"use client";
+
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/finance/empty-state";
 import { TransactionItem } from "@/components/finance/transaction-item";
 import type { TransactionItemData } from "@/components/finance/types";
+import { motion } from "framer-motion";
+import { listContainer, listItem } from "@/lib/motion/presets";
 
 type TransactionGroup = {
   label: string;
@@ -10,16 +14,22 @@ type TransactionGroup = {
 
 type TransactionListProps = {
   groups: TransactionGroup[];
+  emptyDescription?: string;
+  emptyTitle?: string;
 };
 
-export function TransactionList({ groups }: TransactionListProps) {
+export function TransactionList({
+  emptyDescription = "Quando aggiungi una transazione, apparira qui.",
+  emptyTitle = "Nessuna transazione",
+  groups,
+}: TransactionListProps) {
   const hasItems = groups.some((group) => group.items.length > 0);
 
   if (!hasItems) {
     return (
       <EmptyState
-        description="Quando aggiungi una transazione, apparira qui."
-        title="Nessuna transazione"
+        description={emptyDescription}
+        title={emptyTitle}
         variant="transactions"
       />
     );
@@ -34,9 +44,20 @@ export function TransactionList({ groups }: TransactionListProps) {
           </h2>
           <Card>
             <CardContent className="py-1">
+              <motion.div
+                initial="hidden"
+                animate="show"
+                variants={listContainer}
+              >
               {group.items.map((item) => (
-                <TransactionItem key={`${group.label}-${item.title}`} {...item} />
+                <motion.div
+                  key={`${group.label}-${item.id ?? item.title}`}
+                  variants={listItem}
+                >
+                  <TransactionItem {...item} />
+                </motion.div>
               ))}
+              </motion.div>
             </CardContent>
           </Card>
         </section>

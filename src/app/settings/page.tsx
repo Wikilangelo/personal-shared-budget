@@ -19,7 +19,7 @@ const settings = [
   },
   {
     label: "Privacy",
-    value: "Locale per ora",
+    value: "Protetta con Supabase",
     icon: ShieldCheck,
     tone: "bg-slate-100 text-slate-600",
   },
@@ -36,7 +36,7 @@ export default function SettingsPage() {
             const Icon = item.icon;
 
             return (
-              <div
+              <section
                 className="flex items-center gap-3 border-b py-4 last:border-0"
                 key={item.label}
               >
@@ -53,7 +53,7 @@ export default function SettingsPage() {
                     {item.value}
                   </p>
                 </div>
-              </div>
+              </section>
             );
           })}
         </CardContent>

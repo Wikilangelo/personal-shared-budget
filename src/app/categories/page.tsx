@@ -1,5 +1,3 @@
-import { Plus } from "lucide-react";
-
 import { AppShell } from "@/components/app/app-shell";
 import { PageHeader } from "@/components/app/page-header";
 import { Button } from "@/components/ui/button";
@@ -22,11 +20,6 @@ export default function CategoriesPage() {
       />
 
       <CategoriesContent />
-
-      <Button className="mt-5 w-full" variant="ghost">
-        <Plus className="h-4 w-4" />
-        {t.categories.add}
-      </Button>
     </AppShell>
   );
 }

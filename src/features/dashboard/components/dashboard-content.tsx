@@ -3,6 +3,10 @@
 import { ArrowDownRight, ArrowUpRight, Users, WalletCards } from "lucide-react";
 
 import { SummaryCard } from "@/components/finance/summary-card";
+import {
+  SettlementCard,
+  SharedOverviewCard,
+} from "@/components/finance/shared";
 import { TransactionList } from "@/components/finance/transaction-list";
 import { DashboardOverviewCard } from "@/features/dashboard/components/dashboard-overview-card";
 import { QuickActionCard } from "@/features/dashboard/components/quick-action-card";
@@ -15,12 +19,19 @@ import {
   calculateDashboardStats,
 } from "@/lib/finance/calculations";
 import { selectRecentTransactions } from "@/lib/finance/filters";
+import { calculateSharedMonthlyOverview } from "@/lib/finance/shared";
 import { useFinanceStore } from "@/stores/finance-store";
 
 export function DashboardContent() {
   const transactions = useFinanceStore((state) => state.transactions);
   const categories = useFinanceStore((state) => state.categories);
+  const selectedMonth = useFinanceStore((state) => state.selectedMonth);
   const stats = calculateDashboardStats(transactions);
+  const sharedOverview = calculateSharedMonthlyOverview(
+    transactions,
+    categories,
+    selectedMonth,
+  );
   const recent = selectRecentTransactions(transactions, 3);
   const splitTotal = stats.personalTotal + stats.sharedTotal || 1;
   const personalPercent = Math.round((stats.personalTotal / splitTotal) * 100);
@@ -30,7 +41,7 @@ export function DashboardContent() {
     <div className="space-y-5">
       <DashboardOverviewCard
         amount={formatDashboardAmount(stats.totalExpenses)}
-        helper="Rispetto ad Aprile"
+        helper="Dati aggiornati"
         title="Spese totali"
         trend={`${stats.previousMonthExpenseChangePercent}%`}
       />
@@ -63,6 +74,8 @@ export function DashboardContent() {
       </div>
 
       <QuickActionCard />
+      <SharedOverviewCard overview={sharedOverview} />
+      <SettlementCard compact settlement={sharedOverview.settlement} />
       <SplitProgressCard
         personalAmount={formatDashboardAmount(stats.personalTotal)}
         personalPercent={personalPercent}

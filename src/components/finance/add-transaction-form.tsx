@@ -6,12 +6,14 @@ import { useRouter } from "next/navigation";
 import { Calendar } from "lucide-react";
 
 import { CategoryBadge } from "@/components/finance/category-badge";
+import { InlineFeedback } from "@/components/feedback/inline-feedback";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Textarea } from "@/components/ui/textarea";
 import { getCategoryIcon, getCategoryTone } from "@/lib/finance/formatters";
+import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useFinanceStore } from "@/stores/finance-store";
 import type {
   PaidBy,
@@ -30,23 +32,23 @@ export function AddTransactionForm({
   mode = "create",
 }: TransactionFormProps) {
   const router = useRouter();
+  const { supabase } = useAuth();
   const categories = useFinanceStore((state) => state.categories);
   const accounts = useFinanceStore((state) => state.accounts);
   const addTransaction = useFinanceStore((state) => state.addTransaction);
   const updateTransaction = useFinanceStore((state) => state.updateTransaction);
-
+  const isMutating = useFinanceStore((state) => state.isMutating);
+  const [type, setType] = useState<TransactionType>(
+    transaction?.type ?? "expense",
+  );
   const expenseCategories = useMemo(
     () =>
       categories.filter((category) =>
-        transaction?.type === "income"
+        type === "income"
           ? category.type !== "expense"
           : category.type !== "income",
       ),
-    [categories, transaction?.type],
-  );
-
-  const [type, setType] = useState<TransactionType>(
-    transaction?.type ?? "expense",
+    [categories, type],
   );
   const visibleCategories = categories.filter((category) =>
     type === "income" ? category.type !== "expense" : category.type !== "income",
@@ -63,7 +65,8 @@ export function AddTransactionForm({
   );
   const [paidBy, setPaidBy] = useState<PaidBy>(transaction?.paidBy ?? "me");
   const [date, setDate] = useState(
-    transaction?.transactionDate.slice(0, 10) ?? "2024-05-24",
+    transaction?.transactionDate.slice(0, 10) ??
+      new Date().toISOString().slice(0, 10),
   );
   const [note, setNote] = useState(transaction?.note ?? "");
   const [error, setError] = useState("");
@@ -102,9 +105,15 @@ export function AddTransactionForm({
     }
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    setSaved(false);
+
+    if (!supabase) {
+      setError("Accedi per salvare la transazione.");
+      return;
+    }
 
     const normalizedAmount = Number(amount.replace(",", "."));
 
@@ -115,6 +124,11 @@ export function AddTransactionForm({
 
     if (!selectedCategory) {
       setError("Seleziona una categoria.");
+      return;
+    }
+
+    if (!accounts[0] && !transaction?.accountId) {
+      setError("Nessun conto disponibile.");
       return;
     }
 
@@ -136,9 +150,19 @@ export function AddTransactionForm({
     };
 
     if (mode === "edit" && transaction) {
-      updateTransaction(transaction.id, input);
+      const updated = await updateTransaction(supabase, transaction.id, input);
+
+      if (!updated) {
+        setError("Non siamo riusciti a salvare le modifiche.");
+        return;
+      }
     } else {
-      addTransaction(input);
+      const created = await addTransaction(supabase, input);
+
+      if (!created) {
+        setError("Non siamo riusciti a salvare la transazione.");
+        return;
+      }
     }
 
     setSaved(true);
@@ -244,19 +268,19 @@ export function AddTransactionForm({
       </FormField>
 
       {error ? (
-        <p className="rounded-2xl bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
-          {error}
-        </p>
+        <InlineFeedback>{error}</InlineFeedback>
       ) : null}
 
       {saved ? (
-        <p className="rounded-2xl bg-primary-soft px-4 py-3 text-sm font-medium text-primary">
-          Transazione salvata.
-        </p>
+        <InlineFeedback tone="success">Transazione salvata.</InlineFeedback>
       ) : null}
 
-      <Button className="w-full" type="submit">
-        {mode === "edit" ? "Salva modifiche" : "Salva transazione"}
+      <Button className="w-full" disabled={isMutating} type="submit">
+        {isMutating
+          ? "Salvataggio..."
+          : mode === "edit"
+            ? "Salva modifiche"
+            : "Salva transazione"}
       </Button>
     </form>
   );

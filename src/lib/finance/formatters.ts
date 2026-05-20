@@ -83,7 +83,15 @@ export function mapTransactionToItem(
   categories: Category[],
 ): TransactionItemData {
   const category = categories.find((item) => item.id === transaction.categoryId);
-  const fallback = categories[categories.length - 1];
+  const fallback: Category = categories[categories.length - 1] ?? {
+    color: "other",
+    createdAt: transaction.createdAt,
+    icon: "MoreHorizontal",
+    id: "archived_category",
+    name: "Categoria archiviata",
+    type: "both",
+    updatedAt: transaction.updatedAt,
+  };
   const resolvedCategory = category ?? fallback;
 
   return {

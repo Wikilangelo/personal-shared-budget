@@ -17,6 +17,15 @@ const quickFilters: Array<{
   { label: "Entrate", type: "income" },
 ];
 
+const scopeFilters: Array<{
+  label: string;
+  scope: NonNullable<TransactionFilters["scope"]>;
+}> = [
+  { label: "Tutte", scope: "all" },
+  { label: "Condivise", scope: "shared" },
+  { label: "Personali", scope: "personal" },
+];
+
 export function TransactionSearchCard() {
   const filters = useFinanceStore((state) => state.filters);
   const setFilters = useFinanceStore((state) => state.setFilters);
@@ -51,6 +60,20 @@ export function TransactionSearchCard() {
             Filtri
           </Link>
         </Button>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {scopeFilters.map((item) => (
+          <Button
+            className="shrink-0 rounded-2xl shadow-none"
+            key={item.label}
+            onClick={() => setFilters({ scope: item.scope })}
+            size="sm"
+            type="button"
+            variant={filters.scope === item.scope ? "default" : "secondary"}
+          >
+            {item.label}
+          </Button>
+        ))}
       </div>
     </div>
   );

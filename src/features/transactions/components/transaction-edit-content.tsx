@@ -6,8 +6,10 @@ import { Trash2 } from "lucide-react";
 
 import { AddTransactionForm } from "@/components/finance/add-transaction-form";
 import { EmptyState } from "@/components/finance/empty-state";
+import { InlineFeedback } from "@/components/feedback/inline-feedback";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useFinanceStore } from "@/stores/finance-store";
 
 type TransactionEditContentProps = {
@@ -18,11 +20,14 @@ export function TransactionEditContent({
   transactionId,
 }: TransactionEditContentProps) {
   const router = useRouter();
+  const { supabase } = useAuth();
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
+  const [error, setError] = useState("");
   const transaction = useFinanceStore((state) =>
     state.transactions.find((item) => item.id === transactionId),
   );
   const deleteTransaction = useFinanceStore((state) => state.deleteTransaction);
+  const isMutating = useFinanceStore((state) => state.isMutating);
 
   if (!transaction) {
     return (
@@ -34,8 +39,21 @@ export function TransactionEditContent({
     );
   }
 
-  function handleDelete() {
-    deleteTransaction(transactionId);
+  async function handleDelete() {
+    setError("");
+
+    if (!supabase) {
+      setError("Accedi per eliminare la transazione.");
+      return;
+    }
+
+    const deleted = await deleteTransaction(supabase, transactionId);
+
+    if (!deleted) {
+      setError("Non siamo riusciti a eliminare la transazione.");
+      return;
+    }
+
     router.push("/transactions");
   }
 
@@ -50,10 +68,13 @@ export function TransactionEditContent({
               Elimina transazione
             </p>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
-              Rimuove il movimento dallo storico locale e aggiorna subito dashboard
+              Rimuove il movimento dallo storico e aggiorna subito dashboard
               e overview.
             </p>
           </div>
+          {error ? (
+            <InlineFeedback>{error}</InlineFeedback>
+          ) : null}
           {isConfirmingDelete ? (
             <div className="grid grid-cols-2 gap-3">
               <Button
@@ -65,10 +86,11 @@ export function TransactionEditContent({
               </Button>
               <Button
                 className="bg-danger text-white hover:bg-danger"
+                disabled={isMutating}
                 onClick={handleDelete}
                 type="button"
               >
-                Conferma
+                {isMutating ? "Elimino..." : "Conferma"}
               </Button>
             </div>
           ) : (

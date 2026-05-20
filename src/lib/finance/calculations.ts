@@ -5,6 +5,7 @@ import type {
   SharedBalanceSummary,
   Transaction,
 } from "@/types/domain";
+import { calculateSettlement } from "@/lib/finance/shared";
 
 export function calculateIncomeTotal(transactions: Transaction[]) {
   return sumByType(transactions, "income");
@@ -64,42 +65,7 @@ export function calculateCategoryBreakdown(
 export function calculateSharedBalance(
   transactions: Transaction[],
 ): SharedBalanceSummary {
-  const sharedExpenses = transactions.filter(
-    (transaction) =>
-      transaction.scope === "shared" && transaction.type === "expense",
-  );
-  const paidByMe = sharedExpenses
-    .filter((transaction) => transaction.paidBy === "me")
-    .reduce((sum, transaction) => sum + transaction.amount, 0);
-  const paidByPartner = sharedExpenses
-    .filter((transaction) => transaction.paidBy === "partner")
-    .reduce((sum, transaction) => sum + transaction.amount, 0);
-  const totalShared = paidByMe + paidByPartner;
-  const eachShare = totalShared / 2;
-  const difference = paidByMe - eachShare;
-
-  if (Math.abs(difference) < 0.01) {
-    return {
-      totalShared,
-      paidByMe,
-      paidByPartner,
-      eachShare,
-      whoPaidMore: "even",
-      amountToSettle: 0,
-      settlementDirection: "settled",
-    };
-  }
-
-  return {
-    totalShared,
-    paidByMe,
-    paidByPartner,
-    eachShare,
-    whoPaidMore: difference > 0 ? "me" : "partner",
-    amountToSettle: Math.abs(difference),
-    settlementDirection:
-      difference > 0 ? "partner_owes_me" : "i_owe_partner",
-  };
+  return calculateSettlement(transactions);
 }
 
 export function calculateDashboardStats(

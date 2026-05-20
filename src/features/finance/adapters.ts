@@ -9,15 +9,19 @@ export function createTransactionGroups(
   transactions: Transaction[],
   categories: Category[],
 ): TransactionGroupData[] {
-  const today = transactions.filter((transaction) =>
-    transaction.transactionDate.startsWith("2024-05-24"),
-  );
+  const todayStart = startOfToday();
+  const weekStart = new Date(todayStart);
+  weekStart.setDate(todayStart.getDate() - 7);
+  const today = transactions.filter((transaction) => {
+    const date = new Date(transaction.transactionDate);
+    return date >= todayStart;
+  });
   const week = transactions.filter((transaction) => {
     const date = new Date(transaction.transactionDate);
-    return date >= new Date("2024-05-20") && date < new Date("2024-05-24");
+    return date >= weekStart && date < todayStart;
   });
   const earlier = transactions.filter(
-    (transaction) => new Date(transaction.transactionDate) < new Date("2024-05-20"),
+    (transaction) => new Date(transaction.transactionDate) < weekStart,
   );
 
   return [
@@ -42,6 +46,43 @@ export function createTransactionGroups(
   ];
 }
 
+export function createMonthlyTransactionGroups(
+  transactions: Transaction[],
+  categories: Category[],
+): TransactionGroupData[] {
+  const formatter = new Intl.DateTimeFormat("it-IT", {
+    month: "long",
+    year: "numeric",
+  });
+  const groups = new Map<string, Transaction[]>();
+
+  transactions.forEach((transaction) => {
+    const date = new Date(transaction.transactionDate);
+    const key = transaction.transactionDate.slice(0, 7);
+    const label = capitalize(formatter.format(date));
+    const groupKey = `${key}|${label}`;
+    const current = groups.get(groupKey) ?? [];
+    groups.set(groupKey, [...current, transaction]);
+  });
+
+  return Array.from(groups.entries()).map(([key, items]) => ({
+    items: items.map((transaction) =>
+      mapTransactionToItem(transaction, categories),
+    ),
+    label: key.split("|")[1],
+  }));
+}
+
 export function formatDashboardAmount(amount: number) {
   return formatCurrency(amount);
+}
+
+function startOfToday() {
+  const date = new Date();
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
+function capitalize(value: string) {
+  return value.charAt(0).toUpperCase() + value.slice(1);
 }
